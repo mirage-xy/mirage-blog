@@ -7,6 +7,13 @@
 }
 @font-face {
   font-family: "Noto Sans SC";
+  src: url("../fonts/noto-sans-sc-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans SC";
   src: url("../fonts/noto-sans-sc-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
@@ -140,7 +147,20 @@ img { max-width: 100%; }
 .menu a, .menu button { display: block; margin-top: 6px; }
 .wrap { max-width: var(--max); margin: 0 auto; padding: 48px 32px 96px; }
 .hero { padding: 56px 0 80px; }
-.hero-aside { text-align: right; color: var(--ink-2); font-size: 15px; }
+.hero-aside, .lead, .card p {
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.hero-aside {
+  max-width: 38em;
+  margin: 12px 0 0;
+  font-size: 19px;
+  line-height: 1.7;
+}
+.lead { font-size: 22px; line-height: 1.6; margin: 0; }
+.card p { font-size: 17px; line-height: 1.65; margin: 0; }
 .hero h1, .page-title, .article h1, .card strong, .login-card h1 {
   font-family: var(--font-title);
   font-weight: 700;
@@ -150,7 +170,6 @@ img { max-width: 100%; }
 .hero h1 { font-size: clamp(48px, 6vw, 76px); margin: 20px 0 10px; }
 .hero h1 em { color: var(--accent); font-style: normal; }
 .page-title, .article h1, .login-card h1 { font-size: clamp(34px, 4.2vw, 52px); }
-.lead { color: var(--ink); font-size: 20px; line-height: 1.7; }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
 .status-pill { display: inline-flex; width: fit-content; }
 .status-pill, .pill, .pills a, .pills li {
@@ -198,7 +217,6 @@ img { max-width: 100%; }
   display: grid; place-items: center; font-size: 25px;
   background: rgba(var(--rgb), .13);
 }
-.card p { color: var(--ink-2); font-size: 15.5px; margin: 0; }
 .card-more { margin-top: auto; color: transparent; font-size: 14px; }
 .card:hover .card-more { color: var(--card, var(--accent)); }
 .post-list { list-style: none; padding: 0; }

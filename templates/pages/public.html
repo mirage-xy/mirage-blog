@@ -1,9 +1,9 @@
 {{define "home-body"}}
 <section class="hero">
-  <p class="hero-aside">{{.Site.site_description}}</p>
   <p class="status-pill">✳ {{.Site.home_status}}{{if .Freshness}} · 最近更新于 {{.Freshness}}{{end}}</p>
   <h1>你好呀，我是 <em>{{.Site.site_author}}</em></h1>
   <p class="lead">{{.Site.site_subtitle}}</p>
+  <p class="hero-aside">{{.Site.site_description}}</p>
   {{if .HomeTags}}
   <ul class="pills">
     {{range .HomeTags}}<li>{{.}}</li>{{end}}

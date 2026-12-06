@@ -1,3 +1,18 @@
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("../fonts/noto-serif-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("../fonts/noto-sans-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #F5F6F9;
   --bg-card: #fff;
@@ -20,7 +35,8 @@
   --shadow-card: 0 8px 26px -20px rgba(57, 97, 140, .16);
   --shadow-hover: 0 18px 40px -22px rgba(57, 97, 140, .22);
   --font-body: "Times New Roman", "FangSong", "仿宋", "STFangsong", "Songti SC", "Noto Serif CJK SC", serif;
-  --font-title: "Times New Roman", "FangSong", "仿宋", serif;
+  --font-title: "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  --font-ui: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   --max: 1120px;
   --read: 44em;
@@ -34,7 +50,7 @@
   --accent-strong: #A85463;
   --accent-on-dark: #E08E9C;
   --r: 16px;
-  --font-title: "LXGW WenKai", "KaiTi", "楷体", "STKaiti", serif;
+  --font-title: "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
 }
 [data-theme="sky"] {
   --bg: #F6F8FB;
@@ -43,7 +59,7 @@
   --accent-strong: #2C57B5;
   --accent-on-dark: #7FA6F5;
   --r: 10px;
-  --font-title: system-ui, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --font-title: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
 }
 [data-theme="mint"] {
   --bg: #F5FAF7;
@@ -52,7 +68,7 @@
   --accent-strong: #247456;
   --accent-on-dark: #63C4A0;
   --r: 18px;
-  --font-title: system-ui, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --font-title: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
 }
 
 [data-mode="dark"] {
@@ -97,9 +113,9 @@ img { max-width: 100%; }
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(8px);
 }
-.logo { color: var(--ink); font-weight: 600; }
-.nav { display: flex; gap: 16px; }
-.nav a { color: var(--ink-2); }
+.logo { color: var(--ink); font-family: var(--font-title); font-weight: 700; font-size: 18px; letter-spacing: 0.01em; }
+.nav { display: flex; gap: 18px; }
+.nav a { color: var(--ink); font-family: var(--font-ui); font-weight: 700; font-size: 15px; }
 .top-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .icon-btn, button, .button {
   font: inherit;
@@ -123,17 +139,18 @@ img { max-width: 100%; }
 .menu summary { cursor: pointer; }
 .menu a, .menu button { display: block; margin-top: 6px; }
 .wrap { max-width: var(--max); margin: 0 auto; padding: 48px 32px 96px; }
-.hero { padding: 48px 0 72px; }
-.hero-aside { text-align: right; color: var(--ink-3); font-size: 14px; }
-.hero h1, .page-title, .article h1 {
+.hero { padding: 56px 0 80px; }
+.hero-aside { text-align: right; color: var(--ink-2); font-size: 15px; }
+.hero h1, .page-title, .article h1, .card strong, .login-card h1 {
   font-family: var(--font-title);
-  font-weight: 400;
-  letter-spacing: 1px;
-  line-height: 1.45;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
 }
-.hero h1 { font-size: clamp(36px, 4.2vw, 52px); margin: 12px 0; }
+.hero h1 { font-size: clamp(48px, 6vw, 76px); margin: 20px 0 10px; }
 .hero h1 em { color: var(--accent); font-style: normal; }
-.lead { color: var(--ink-2); font-size: 16.5px; }
+.page-title, .article h1, .login-card h1 { font-size: clamp(34px, 4.2vw, 52px); }
+.lead { color: var(--ink); font-size: 20px; line-height: 1.7; }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
 .status-pill { display: inline-flex; width: fit-content; }
 .status-pill, .pill, .pills a, .pills li {
@@ -143,8 +160,24 @@ img { max-width: 100%; }
   font-size: 13.5px;
   color: var(--ink-2);
 }
-.section-label { font-size: 14px; color: var(--ink-3); letter-spacing: 0.5px; }
-.section-label span { margin-right: 8px; }
+.section-label {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 30px;
+  color: var(--ink);
+  line-height: 1.25;
+  letter-spacing: 0;
+  margin: 56px 0 20px;
+}
+.section-label span {
+  display: block;
+  margin: 0 0 4px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  font-weight: 700;
+}
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; }
 .card {
   display: flex;
@@ -169,7 +202,8 @@ img { max-width: 100%; }
 .card-more { margin-top: auto; color: transparent; font-size: 14px; }
 .card:hover .card-more { color: var(--card, var(--accent)); }
 .post-list { list-style: none; padding: 0; }
-.post-list a { display: flex; gap: 12px; align-items: baseline; color: var(--ink); padding: 8px 0; border-bottom: 1px solid var(--line); }
+.post-list a { display: flex; gap: 12px; align-items: baseline; color: var(--ink); padding: 10px 0; border-bottom: 1px solid var(--line); }
+.post-list a span { font-family: var(--font-title); font-weight: 700; font-size: 20px; line-height: 1.4; }
 .post-list time, .post-list small { color: var(--ink-3); font-size: 14px; }
 .badge { font-style: normal; font-size: 12.5px; border-radius: var(--r-pill); padding: 0 8px; background: var(--accent-soft); color: var(--accent); }
 .article { max-width: var(--read); }
@@ -177,9 +211,10 @@ img { max-width: 100%; }
 .meta { color: var(--ink-3); font-size: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
 .crumbs { color: var(--ink-3); font-size: 14px; }
 .prose { max-width: var(--read); }
-.prose h2 { font-size: 21px; font-family: var(--font-title); font-weight: 400; }
-.prose h2::before { content: ""; display: block; width: 26px; height: 3px; border-radius: 2px; background: var(--accent); margin-bottom: 8px; }
-.prose h3 { font-size: 17.5px; }
+.prose h2 { font-size: 28px; font-family: var(--font-title); font-weight: 700; line-height: 1.3; }
+.prose h2::before { content: ""; display: block; width: 32px; height: 4px; border-radius: 2px; background: var(--accent); margin-bottom: 10px; }
+.prose h3 { font-size: 22px; font-family: var(--font-title); font-weight: 700; line-height: 1.35; }
+.admin h1, .admin h2 { font-family: var(--font-ui); font-weight: 700; }
 .prose blockquote { margin: 1em 0; padding: 8px 16px; border-left: 3px solid var(--accent); background: var(--bg-subtle); border-radius: var(--r-sm); }
 .prose pre { background: var(--bg-subtle); border-radius: var(--r); padding: 16px 20px; overflow: auto; position: relative; }
 .prose code { font-family: var(--font-mono); font-size: 14.5px; }

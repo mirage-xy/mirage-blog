@@ -1,0 +1,112 @@
+{{define "base"}}
+<!doctype html>
+<html lang="zh-CN" data-theme="{{.Theme}}" data-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}}{{if ne .Title .Site.site_title}} · {{.Site.site_title}}{{end}}</title>
+  {{if .Description}}<meta name="description" content="{{.Description}}">{{end}}
+  <link rel="stylesheet" href="{{asset "css/app.css"}}">
+  <link rel="alternate" type="application/rss+xml" title="{{.Site.site_title}}" href="/rss.xml">
+  <script>
+    try {
+      var mode = localStorage.getItem("mirage-mode");
+      if (mode === "dark" || mode === "light") document.documentElement.setAttribute("data-mode", mode);
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  {{template "topbar" .}}
+  <main class="wrap">
+    {{if eq .Body "home-body"}}{{template "home-body" .}}{{end}}
+    {{if eq .Body "list-body"}}{{template "list-body" .}}{{end}}
+    {{if eq .Body "post-body"}}{{template "post-body" .}}{{end}}
+    {{if eq .Body "section-body"}}{{template "section-body" .}}{{end}}
+    {{if eq .Body "page-body"}}{{template "page-body" .}}{{end}}
+    {{if eq .Body "tags-body"}}{{template "tags-body" .}}{{end}}
+    {{if eq .Body "archive-body"}}{{template "archive-body" .}}{{end}}
+    {{if eq .Body "search-body"}}{{template "search-body" .}}{{end}}
+    {{if eq .Body "login-body"}}{{template "login-body" .}}{{end}}
+    {{if eq .Body "error-body"}}{{template "error-body" .}}{{end}}
+  </main>
+  {{template "footer" .}}
+  <script src="{{asset "js/app.js"}}"></script>
+</body>
+</html>
+{{end}}
+
+{{define "admin-base"}}
+<!doctype html>
+<html lang="zh-CN" data-theme="{{.Theme}}" data-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · 后台</title>
+  <link rel="stylesheet" href="{{asset "css/app.css"}}">
+</head>
+<body class="admin">
+  <header class="admin-bar">
+    <a href="/admin/">{{.Site.site_title}} 后台</a>
+    <nav>
+      <a href="/admin/posts">文章</a>
+      <a href="/admin/sections">板块</a>
+      <a href="/admin/share">分享</a>
+      <a href="/admin/settings">设置</a>
+      <a href="/">预览站点</a>
+    </nav>
+    <form method="post" action="/logout/">
+      {{$c := .CSRF "/logout/"}}
+      <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+      <input type="hidden" name="csrf_at" value="{{$c.At}}">
+      <button type="submit">退出</button>
+    </form>
+  </header>
+  <main class="admin-main">
+    {{if .Error}}<p class="form-error">{{.Error}}</p>{{end}}
+    {{if eq .Body "admin-home-body"}}{{template "admin-home-body" .}}{{end}}
+    {{if eq .Body "admin-posts-body"}}{{template "admin-posts-body" .}}{{end}}
+    {{if eq .Body "admin-post-form-body"}}{{template "admin-post-form-body" .}}{{end}}
+    {{if eq .Body "admin-sections-body"}}{{template "admin-sections-body" .}}{{end}}
+    {{if eq .Body "admin-pages-body"}}{{template "admin-pages-body" .}}{{end}}
+    {{if eq .Body "admin-shares-body"}}{{template "admin-shares-body" .}}{{end}}
+    {{if eq .Body "admin-settings-body"}}{{template "admin-settings-body" .}}{{end}}
+  </main>
+</body>
+</html>
+{{end}}
+
+{{define "share-base"}}
+<!doctype html>
+<html lang="zh-CN" data-theme="{{.Theme}}" data-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="{{asset "css/app.css"}}">
+</head>
+<body>
+  <main class="wrap share-wrap">
+    {{if .Share}}
+      {{if and .Share.NeedPass .Share.Token}}
+        <form class="login-card" method="post" action="/s/{{.Share.Token}}">
+          <h1>这是一份分享</h1>
+          {{if .Error}}<p class="form-error">{{.Error}}</p>{{end}}
+          {{$c := .CSRF (printf "/s/%s" .Share.Token)}}
+          <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+          <label>密码<input type="password" name="password" required></label>
+          <button type="submit">打开</button>
+        </form>
+      {{else}}
+        <article class="prose">
+          <h1>{{.Share.Title}}</h1>
+          {{if .Share.Summary}}<p class="lead">{{.Share.Summary}}</p>{{end}}
+          {{.Share.HTML}}
+        </article>
+      {{end}}
+    {{else}}
+      <p>{{.Error}}</p>
+    {{end}}
+  </main>
+</body>
+</html>
+{{end}}

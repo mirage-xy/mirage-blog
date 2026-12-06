@@ -1,0 +1,67 @@
+{{define "topbar"}}
+<header class="topbar">
+  <a class="logo" href="/"><span aria-hidden="true">✳</span> {{.Site.site_title}}</a>
+  <nav class="nav">
+    <a href="/">首页</a>
+    {{range .Nav}}<a href="{{href .Slug}}">{{.Title}}</a>{{end}}
+  </nav>
+  <div class="top-actions">
+    <a class="icon-btn" href="/search/" aria-label="搜索">搜</a>
+    {{if .Owner}}
+      <details class="menu">
+        <summary>{{.User.DisplayName}}</summary>
+        <a href="/admin/">后台</a>
+        <form method="post" action="/logout/">
+          {{$c := .CSRF "/logout/"}}
+          <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+          <input type="hidden" name="csrf_at" value="{{$c.At}}">
+          <button type="submit">退出</button>
+        </form>
+      </details>
+      <details class="menu theme-menu">
+        <summary class="swatch" aria-label="配色"></summary>
+        <a href="?theme=auto">跟随日期</a>
+        <a href="?theme=paper">纸间</a>
+        <a href="?theme=sky">青空</a>
+        <a href="?theme=mint">薄荷</a>
+      </details>
+    {{end}}
+    <button type="button" class="icon-btn" id="mode-toggle" aria-label="切换明暗">夜</button>
+  </div>
+</header>
+{{end}}
+
+{{define "footer"}}
+<footer class="footer">
+  <p>© {{.Site.site_since}} {{.Site.site_author}}</p>
+  {{if .Owner}}<p><a href="/admin/">管理后台</a></p>{{end}}
+</footer>
+{{end}}
+
+{{define "pager"}}
+{{if or .PrevURL .NextURL}}
+<nav class="pager">
+  {{if .PrevURL}}<a href="{{.PrevURL}}">上一页</a>{{end}}
+  <span>第 {{.Page}} 页 · {{.Total}} 篇</span>
+  {{if .NextURL}}<a href="{{.NextURL}}">下一页</a>{{end}}
+</nav>
+{{end}}
+{{end}}
+
+{{define "post-list"}}
+<ul class="post-list">
+  {{range .}}
+  <li>
+    <a href="{{.Href}}">
+      {{if .Date}}<time>{{.Date}}</time>{{end}}
+      <span>{{.Title}}</span>
+      {{if .Draft}}<em class="badge">草稿</em>{{end}}
+      {{if .Private}}<em class="badge">私密</em>{{end}}
+      {{if .Minutes}}<small>{{.Minutes}} 分钟</small>{{end}}
+    </a>
+  </li>
+  {{else}}
+  <li class="empty">还没有文章。</li>
+  {{end}}
+</ul>
+{{end}}

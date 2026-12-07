@@ -18,6 +18,65 @@ type Section struct {
 	UpdatedAt  int64
 }
 
+// User 是一个账号。本期只有站长一条。
+type User struct {
+	ID           int64
+	Username     string
+	DisplayName  string
+	Email        *string
+	PasswordHash string
+	Role         string // owner
+	Status       string // active | disabled
+	CreatedAt    int64
+	UpdatedAt    int64
+	LastLoginAt  *int64
+}
+
+// SectionPage 是板块下的一个子页面。
+type SectionPage struct {
+	ID         int64
+	Section    string
+	Slug       string
+	Title      string
+	Icon       string
+	Summary    string
+	BodyMD     string
+	Visibility string
+	SortOrder  int
+	CreatedAt  int64
+	UpdatedAt  int64
+}
+
+// ShareLink 是一条分享链接。密码只存哈希。
+type ShareLink struct {
+	ID           int64
+	Token        string
+	TargetType   string
+	TargetKey    string
+	PasswordHash *string
+	ExpiresAt    *int64
+	MaxVisits    *int64
+	VisitCount   int64
+	CreatedBy    *int64
+	CreatedAt    int64
+	Revoked      bool
+}
+
+// Attachment 是附件元数据。文件本体不在数据库里。本期不实现上传。
+type Attachment struct {
+	ID         int64
+	OwnerType  string
+	OwnerKey   string
+	Filename   string
+	StoredName string
+	Mime       string
+	Size       int64
+	SHA256     string
+	Visibility string
+	UploadedBy *int64
+	CreatedAt  int64
+}
+
 // Post 是一篇文章。时间一律 Unix 秒，可空的字段用指针。
 type Post struct {
 	ID               int64

@@ -1,0 +1,156 @@
+{{define "home-body"}}
+<section class="hero">
+  <p class="status-pill">✳ {{.Site.home_status}}{{if .Freshness}} · 最近更新于 {{.Freshness}}{{end}}</p>
+  <h1>你好呀，我是 <em>{{.Site.site_author}}</em></h1>
+  <p class="lead">{{.Site.site_subtitle}}</p>
+  <p class="hero-aside">{{.Site.site_description}}</p>
+  {{if .HomeTags}}
+  <ul class="pills">
+    {{range .HomeTags}}<li>{{.}}</li>{{end}}
+  </ul>
+  {{end}}
+</section>
+<section>
+  <h2 class="section-label"><span>SECTIONS</span> 逛逛</h2>
+  <div class="cards">
+    {{range .Sections}}
+    <a class="card" href="{{.Href}}" style="--card: {{.Color}}; --rgb: {{.RGB}}">
+      <span class="card-icon">{{.Icon}}</span>
+      <strong>{{.Title}}</strong>
+      {{if .Private}}<em class="badge">私密</em>{{end}}
+      <p>{{.Summary}}</p>
+      <span class="card-more">{{if .CountLabel}}{{.CountLabel}} · {{end}}去看看</span>
+    </a>
+    {{else}}
+    <p class="empty">还没有板块。站长可以先跑一次 seed。</p>
+    {{end}}
+  </div>
+</section>
+<section>
+  <h2 class="section-label"><span>RECENT</span> 最近更新</h2>
+  {{template "post-list" .Posts}}
+</section>
+{{end}}
+
+{{define "list-body"}}
+<h1 class="page-title">{{.Title}}</h1>
+{{template "post-list" .Posts}}
+{{template "pager" .Pager}}
+{{end}}
+
+{{define "post-body"}}
+{{with .Post}}
+<article class="article">
+  <p class="crumbs"><a href="{{href .Section}}">{{.SectionTitle}}</a></p>
+  <h1>{{.Title}}</h1>
+  <p class="meta">
+    {{if .Date}}<span>{{.Date}}</span>{{end}}
+    {{if .Minutes}}<span>{{.Minutes}} 分钟</span>{{end}}
+    {{if .Draft}}<em class="badge">草稿</em>{{end}}
+    {{if .Private}}<em class="badge">私密</em>{{end}}
+    {{range .Tags}}<a class="pill" href="/tags/{{.}}/">{{.}}</a>{{end}}
+  </p>
+  {{if .Cover}}<img class="cover" src="{{.Cover}}" alt="">{{end}}
+  <div class="article-grid">
+    <div class="prose">{{.HTML}}</div>
+    {{if .TOC.Items}}
+    <aside class="toc" id="toc">
+      <button type="button" id="toc-toggle">目录</button>
+      <ol>
+        {{range .TOC.Items}}
+        <li><a href="#{{.ID}}">{{.Text}}</a>
+          {{if .Children}}<ol>{{range .Children}}<li><a href="#{{.ID}}">{{.Text}}</a></li>{{end}}</ol>{{end}}
+        </li>
+        {{end}}
+      </ol>
+    </aside>
+    {{end}}
+  </div>
+  <nav class="adjacent">
+    {{if .Prev}}<a href="{{.Prev.Href}}">较新 · {{.Prev.Title}}</a>{{end}}
+    {{if .Next}}<a href="{{.Next.Href}}">较旧 · {{.Next.Title}}</a>{{end}}
+  </nav>
+</article>
+{{end}}
+{{if .ShowTools}}
+<div class="tools">
+  <a href="{{.Post.EditURL}}">编辑</a>
+  <a href="/admin/share">分享</a>
+</div>
+{{end}}
+{{end}}
+
+{{define "section-body"}}
+{{with .Section}}
+<article>
+  {{if .Cover}}<img class="cover" src="{{.Cover}}" alt="">{{end}}
+  <h1 class="page-title">{{.Icon}} {{.Title}}</h1>
+  {{if .Summary}}<p class="lead">{{.Summary}}</p>{{end}}
+  {{if .HTML}}<div class="prose">{{.HTML}}</div>{{end}}
+  {{if .Pages}}
+  <ul class="pills">
+    {{range .Pages}}<li><a href="/{{.Section}}/{{.Slug}}/">{{.Icon}} {{.Title}}</a></li>{{end}}
+  </ul>
+  {{end}}
+  {{template "post-list" .Posts}}
+</article>
+{{end}}
+{{end}}
+
+{{define "page-body"}}
+{{with .Page}}
+<article>
+  <p class="crumbs"><a href="{{.Section.Href}}">{{.Section.Title}}</a></p>
+  <h1 class="page-title">{{.Title}}</h1>
+  {{if .Summary}}<p class="lead">{{.Summary}}</p>{{end}}
+  <div class="prose">{{.HTML}}</div>
+</article>
+{{end}}
+{{end}}
+
+{{define "tags-body"}}
+<h1 class="page-title">标签</h1>
+<ul class="pills">
+  {{range .Tags}}<li><a href="/tags/{{.Name}}/">{{.Name}} · {{.Count}}</a></li>{{else}}<li>还没有标签。</li>{{end}}
+</ul>
+{{end}}
+
+{{define "archive-body"}}
+<h1 class="page-title">归档</h1>
+{{range .Archive}}
+<section>
+  <h2>{{.Label}} · {{len .Posts}}</h2>
+  {{template "post-list" .Posts}}
+</section>
+{{else}}
+<p class="empty">还没有可归档的文章。</p>
+{{end}}
+{{end}}
+
+{{define "search-body"}}
+<h1 class="page-title">搜索</h1>
+<label class="search-label">关键词
+  <input id="search-q" type="search" autocomplete="off">
+</label>
+<ul id="search-results" class="post-list"></ul>
+{{end}}
+
+{{define "login-body"}}
+<form class="login-card" method="post" action="/login/">
+  <a class="logo" href="/">✳ {{.Site.site_title}}</a>
+  <h1>登录</h1>
+  {{if .Error}}<p class="form-error">{{.Error}}</p>{{end}}
+  {{$c := .CSRF "/login/"}}
+  <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+  <input type="hidden" name="next" value="{{.Next}}">
+  <label>用户名<input name="username" autocomplete="username" required></label>
+  <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+  <button type="submit">登录</button>
+</form>
+{{end}}
+
+{{define "error-body"}}
+<h1 class="page-title">{{.Title}}</h1>
+<p class="lead">{{.Error}}</p>
+<p><a href="/">回首页</a></p>
+{{end}}

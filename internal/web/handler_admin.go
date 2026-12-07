@@ -43,7 +43,7 @@ func (s *Server) handleAdminHome(w http.ResponseWriter, r *http.Request) {
 	}
 	v := s.adminView(w, r, user, sid)
 	v.Body = "admin-home-body"
-	v.Title = "后台"
+	v.Title = "概览"
 	v.Counts = map[string]int{"posts": posts, "drafts": drafts, "shares": shares}
 	titles := s.sectionTitles(r)
 	for _, p := range recent {

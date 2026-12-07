@@ -1,9 +1,9 @@
 {{define "admin-home-body"}}
 <h1>概览</h1>
 <ul class="stats">
-  <li>文章 {{index .Counts "posts"}}</li>
-  <li>草稿 {{index .Counts "drafts"}}</li>
-  <li>有效分享 {{index .Counts "shares"}}</li>
+  <li><strong>{{index .Counts "posts"}}</strong>文章</li>
+  <li><strong>{{index .Counts "drafts"}}</strong>草稿</li>
+  <li><strong>{{index .Counts "shares"}}</strong>有效分享</li>
 </ul>
 <h2>最近改过</h2>
 <ul class="post-list">

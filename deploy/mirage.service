@@ -1,0 +1,19 @@
+[Unit]
+Description=mirage blog
+After=network-online.target
+
+[Service]
+User=mirage
+Group=mirage
+WorkingDirectory=/var/lib/mirage
+EnvironmentFile=/etc/mirage/env
+ExecStart=/usr/local/bin/mirage-server -addr 127.0.0.1:8091 -db /var/lib/mirage/data.db -uploads /var/lib/mirage/uploads
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/mirage
+
+[Install]
+WantedBy=multi-user.target

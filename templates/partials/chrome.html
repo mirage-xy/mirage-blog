@@ -12,20 +12,24 @@
     {{if .Owner}}
       <details class="menu">
         <summary>{{.User.DisplayName}}</summary>
-        <a href="/admin/">后台</a>
-        <form method="post" action="/logout/">
-          {{$c := .CSRF "/logout/"}}
-          <input type="hidden" name="csrf_token" value="{{$c.Token}}">
-          <input type="hidden" name="csrf_at" value="{{$c.At}}">
-          <button type="submit">退出</button>
-        </form>
+        <div class="menu-panel">
+          <a href="/admin/">后台</a>
+          <form method="post" action="/logout/">
+            {{$c := .CSRF "/logout/"}}
+            <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+            <input type="hidden" name="csrf_at" value="{{$c.At}}">
+            <button type="submit">退出</button>
+          </form>
+        </div>
       </details>
       <details class="menu theme-menu">
         <summary class="swatch" aria-label="配色"></summary>
-        <a href="?theme=auto">跟随日期</a>
-        <a href="?theme=paper">纸间</a>
-        <a href="?theme=sky">青空</a>
-        <a href="?theme=mint">薄荷</a>
+        <div class="menu-panel">
+          <a href="?theme=auto">跟随日期</a>
+          <a href="?theme=paper">纸间</a>
+          <a href="?theme=sky">青空</a>
+          <a href="?theme=mint">薄荷</a>
+        </div>
       </details>
     {{end}}
     <button type="button" class="icon-btn" id="mode-toggle" aria-label="切换明暗">夜</button>

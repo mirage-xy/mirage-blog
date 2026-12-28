@@ -55,11 +55,20 @@ func TestOpenAndMigrateCreateSchema(t *testing.T) {
 		}
 	}
 
-	if n := countRows(t, s, "SELECT COUNT(*) FROM schema_migrations"); n != 1 {
-		t.Errorf("schema_migrations 有 %d 条记录，想要 1 条", n)
+	files, err := migrations.Load()
+	if err != nil {
+		t.Fatalf("Load migrations: %v", err)
+	}
+	if n := countRows(t, s, "SELECT COUNT(*) FROM schema_migrations"); n != len(files) {
+		t.Errorf("schema_migrations 有 %d 条记录，想要 %d 条", n, len(files))
 	}
 	if n := countRows(t, s, "SELECT COUNT(*) FROM schema_migrations WHERE version = 1"); n != 1 {
 		t.Errorf("001_init 没被记进 schema_migrations")
+	}
+	for _, name := range []string{"settings", "section_pages", "share_links", "attachments"} {
+		if !tableExists(t, s, name) {
+			t.Errorf("表 %s 没建出来", name)
+		}
 	}
 }
 
@@ -73,8 +82,12 @@ func TestMigrateIsIdempotent(t *testing.T) {
 	if err := s.Migrate(ctx); err != nil {
 		t.Fatalf("第二次 Migrate 应该什么都不做、也不报错: %v", err)
 	}
-	if n := countRows(t, s, "SELECT COUNT(*) FROM schema_migrations"); n != 1 {
-		t.Errorf("重跑之后记录数 = %d，想要还是 1", n)
+	files, err := migrations.Load()
+	if err != nil {
+		t.Fatalf("Load migrations: %v", err)
+	}
+	if n := countRows(t, s, "SELECT COUNT(*) FROM schema_migrations"); n != len(files) {
+		t.Errorf("重跑之后记录数 = %d，想要还是 %d", n, len(files))
 	}
 }
 

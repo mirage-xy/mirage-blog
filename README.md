@@ -53,10 +53,23 @@ git clone <repo> mirage
 cd mirage
 
 cp .env.example .env        # 填 MIRAGE_SECRET：openssl rand -hex 32
+set -a && source .env && set +a
+MIRAGE_OWNER_PASSWORD='自己定一个' go run ./cmd/seed
 go run ./cmd/mirage-server -dev
 
 curl http://127.0.0.1:8091/healthz   # {"status":"ok"}
 ```
+
+Windows 上可以这样：
+
+```powershell
+$env:MIRAGE_SECRET = -join ((1..32 | ForEach-Object { '{0:x2}' -f (Get-Random -Max 256) }))
+$env:MIRAGE_OWNER_PASSWORD = '自己定一个'
+go run ./cmd/seed
+go run ./cmd/mirage-server -dev
+```
+
+打开 http://127.0.0.1:8091/ 。站长账号是 `owner`，密码就是上面那次 seed 用的。没设 `MIRAGE_SECRET` 时进程会直接退出。
 
 配置三级优先：命令行 flag > 环境变量 > 代码默认值。密钥只从环境变量读、不给 flag——命令行参数在 `ps` 里是明文。
 
@@ -68,15 +81,15 @@ curl http://127.0.0.1:8091/healthz   # {"status":"ok"}
 |---|---|---|
 | M1 | 骨架：HTTP 服务、配置加载、优雅退出 | ✅ |
 | M2 | 数据层：迁移器 + 四张表 + 读写双连接池 | ✅ |
-| M3 | 模板与布局 | ⬜ |
-| M4a | 只读公开页——站点第一次能看 | ⬜ |
-| M5 | 认证：登录、会话、CSRF | ⬜ |
-| M6 | 权限：`perm.Can` 与可见性过滤（核心） | ⬜ |
-| M4b | 后台：能写能改 | ⬜ |
-| M7 | 分享链接 | ⬜ |
-| M8 | 附件（本期只留结构） | ⬜ |
-| M9 | 视觉与性能 | ⬜ |
-| M10 | 上线 | ⬜ |
+| M3 | 模板与布局 | ✅ |
+| M4a | 只读公开页——站点第一次能看 | ✅ |
+| M5 | 认证：登录、会话、CSRF | ✅ |
+| M6 | 权限：`perm.Can` 与可见性过滤（核心） | ✅ |
+| M4b | 后台：能写能改 | ✅ |
+| M7 | 分享链接 | ✅ |
+| M8 | 附件（本期只留结构） | ✅ |
+| M9 | 视觉与性能 | 进行中：配色和后台已进页面。标题字体按界面用字裁过，一份约 43–57KB；HTML / CSS / JS 的 gzip 都在预算内。还没上线 |
+| M10 | 上线 | ⬜ 还没部署到服务器 |
 
 ## 文档
 

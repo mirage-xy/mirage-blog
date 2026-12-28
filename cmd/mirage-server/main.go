@@ -42,9 +42,10 @@ func main() {
 	logger := newLogger(cfg.Dev)
 	slog.SetDefault(logger)
 
-	// M1 还没有签名逻辑，密钥缺失只提示；M5 起改成拒绝启动。
+	// 登录、CSRF 和分享链接都靠这把密钥。缺了就拒绝启动，避免带着空签名跑起来。
 	if cfg.Secret == "" {
-		logger.Warn("MIRAGE_SECRET is not set")
+		logger.Error("MIRAGE_SECRET is required")
+		os.Exit(1)
 	}
 
 	// listener 提前创建：端口被占时立刻失败，不用等第一个请求进来才发现。
@@ -71,7 +72,19 @@ func main() {
 	defer stop()
 
 	logger.Info("server starting", "addr", ln.Addr().String(), "db", cfg.DB, "dev", cfg.Dev)
-	srv := web.New(ln.Addr().String(), logger)
+	srv, err := web.NewWith(web.Options{
+		Addr:       ln.Addr().String(),
+		Logger:     logger,
+		Store:      st,
+		Secret:     []byte(cfg.Secret),
+		SessionTTL: cfg.SessionTTL,
+		Dev:        cfg.Dev,
+		StaticDir:  cfg.Static,
+	})
+	if err != nil {
+		logger.Error("build server", "err", err)
+		os.Exit(1)
+	}
 	if err := srv.Serve(ctx, ln); err != nil {
 		logger.Error("server exit", "err", err)
 		os.Exit(1)

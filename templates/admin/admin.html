@@ -1,0 +1,210 @@
+{{define "admin-home-body"}}
+<h1>概览</h1>
+<ul class="stats">
+  <li><strong>{{index .Counts "posts"}}</strong>文章</li>
+  <li><strong>{{index .Counts "drafts"}}</strong>草稿</li>
+  <li><strong>{{index .Counts "shares"}}</strong>有效分享</li>
+</ul>
+<h2>最近改过</h2>
+<ul class="post-list">
+  {{range .Posts}}
+  <li><a href="/admin/posts/{{.ID}}">{{.Title}}</a></li>
+  {{else}}<li class="empty">还没有文章。</li>{{end}}
+</ul>
+<p><a class="button" href="/admin/posts/new">新建文章</a></p>
+{{end}}
+
+{{define "admin-posts-body"}}
+<h1>文章</h1>
+<p><a class="button" href="/admin/posts/new">新建文章</a></p>
+<table class="grid">
+  <thead><tr><th>标题</th><th>板块</th><th>状态</th><th>更新</th></tr></thead>
+  <tbody>
+  {{range .Posts}}
+  <tr>
+    <td><a href="/admin/posts/{{.ID}}">{{.Title}}</a></td>
+    <td>{{.SectionTitle}}</td>
+    <td>{{if .Draft}}草稿{{else}}已发布{{end}}{{if .Private}} · 私密{{end}}</td>
+    <td>{{.Date}}</td>
+  </tr>
+  {{else}}<tr><td colspan="4">还没有文章。</td></tr>{{end}}
+  </tbody>
+</table>
+{{template "pager" .Pager}}
+{{end}}
+
+{{define "admin-post-form-body"}}
+<h1>{{if .Form.ID}}编辑文章{{else}}新建文章{{end}}</h1>
+<form method="post" action="{{if .Form.ID}}/admin/posts/{{.Form.ID}}{{else}}/admin/posts{{end}}">
+  {{if .Form.ID}}{{$c := .CSRF (printf "/admin/posts/%d" .Form.ID)}}
+  <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+  <input type="hidden" name="csrf_at" value="{{$c.At}}">
+  {{else}}{{$c := .CSRF "/admin/posts"}}
+  <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+  <input type="hidden" name="csrf_at" value="{{$c.At}}">
+  {{end}}
+  <label>标题<input name="title" value="{{.Form.Title}}" required></label>
+  <label>slug<input name="slug" value="{{.Form.Slug}}" placeholder="留空则从标题生成"></label>
+  <label>摘要<textarea name="summary" rows="3">{{.Form.Summary}}</textarea></label>
+  <label>板块
+    <select name="section">
+      {{range .Sections}}<option value="{{.Slug}}" {{if eq $.Form.Section .Slug}}selected{{end}}>{{.Title}}</option>{{end}}
+    </select>
+  </label>
+  <label>标签<input name="tags" value="{{.Form.Tags}}" placeholder="用逗号分开"></label>
+  <label>封面路径<input name="cover" value="{{.Form.Cover}}"></label>
+  <label>发布时间<input name="published_at" value="{{.Form.Published}}" placeholder="2026-10-03 12:00"></label>
+  <label>状态
+    <select name="status">
+      <option value="draft" {{if eq .Form.Status "draft"}}selected{{end}}>草稿</option>
+      <option value="published" {{if eq .Form.Status "published"}}selected{{end}}>已发布</option>
+    </select>
+  </label>
+  <label>可见性
+    <select name="visibility">
+      <option value="public" {{if eq .Form.Visibility "public"}}selected{{end}}>公开</option>
+      <option value="private" {{if eq .Form.Visibility "private"}}selected{{end}}>私密</option>
+    </select>
+  </label>
+  <label>正文<textarea name="body_md" rows="18" required>{{.Form.Body}}</textarea></label>
+  <button type="submit">保存</button>
+</form>
+{{if .Form.ID}}
+<form method="post" action="/admin/posts/{{.Form.ID}}/publish">
+  {{$c := .CSRF (printf "/admin/posts/%d/publish" .Form.ID)}}
+  <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+  <input type="hidden" name="csrf_at" value="{{$c.At}}">
+  <button type="submit">发布 / 撤稿</button>
+</form>
+<form method="post" action="/admin/posts/{{.Form.ID}}/delete" onsubmit="return confirm('删除后没法恢复，确定？')">
+  {{$c := .CSRF (printf "/admin/posts/%d/delete" .Form.ID)}}
+  <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+  <input type="hidden" name="csrf_at" value="{{$c.At}}">
+  <input type="hidden" name="confirm" value="yes">
+  <button type="submit">删除</button>
+</form>
+{{end}}
+{{end}}
+
+{{define "admin-sections-body"}}
+<h1>板块</h1>
+<ul class="post-list">
+  {{range .Sections}}
+  <li><a href="{{.Href}}">{{.Icon}} {{.Title}}</a> <a href="/admin/sections/{{.Slug}}/pages">子页面</a></li>
+  {{end}}
+</ul>
+<h2>新建或更新</h2>
+<form method="post" action="/admin/sections">
+  {{$c := .CSRF "/admin/sections"}}
+  <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+  <input type="hidden" name="csrf_at" value="{{$c.At}}">
+  <label>slug<input name="slug" required></label>
+  <label>标题<input name="title" required></label>
+  <label>图标<input name="icon" value="📁"></label>
+  <label>简介<input name="summary"></label>
+  <label>颜色<input name="color" value="#C26D7C"></label>
+  <label>正文<textarea name="intro_md" rows="8"></textarea></label>
+  <label>可见性
+    <select name="visibility"><option value="public">公开</option><option value="private">私密</option></select>
+  </label>
+  <label><input type="checkbox" name="in_nav" value="1" checked> 出现在顶栏</label>
+  <label>计数文案<input name="count_label"></label>
+  <label>排序<input name="sort_order" value="0"></label>
+  <button type="submit">保存板块</button>
+</form>
+{{end}}
+
+{{define "admin-pages-body"}}
+<h1>子页面</h1>
+<ul class="post-list">
+  {{range .Pages}}<li>{{.Title}} · {{.Slug}}</li>{{else}}<li class="empty">还没有子页面。</li>{{end}}
+</ul>
+<form method="post" action="/admin/sections/{{.Form.Section}}/pages">
+  {{$c := .CSRF (printf "/admin/sections/%s/pages" .Form.Section)}}
+  <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+  <input type="hidden" name="csrf_at" value="{{$c.At}}">
+  <label>slug<input name="slug" required></label>
+  <label>标题<input name="title" required></label>
+  <label>图标<input name="icon" value="📄"></label>
+  <label>简介<input name="summary"></label>
+  <label>正文<textarea name="body_md" rows="10" required></textarea></label>
+  <label>可见性
+    <select name="visibility"><option value="public">公开</option><option value="private">私密</option></select>
+  </label>
+  <label>排序<input name="sort_order" value="0"></label>
+  <button type="submit">保存子页面</button>
+</form>
+{{end}}
+
+{{define "admin-shares-body"}}
+<h1>分享链接</h1>
+<table class="grid">
+  <thead><tr><th>链接</th><th>目标</th><th>次数</th><th>状态</th></tr></thead>
+  <tbody>
+  {{range .Shares}}
+  <tr>
+    <td><a href="{{.URL}}">{{.URL}}</a></td>
+    <td>{{.TargetType}} {{.TargetKey}}</td>
+    <td>{{.Visits}}{{if .MaxVisits}} / {{.MaxVisits}}{{end}}</td>
+    <td>{{if .Revoked}}已作废{{else}}有效{{end}}
+      {{if not .Revoked}}
+      <form method="post" action="/admin/share/{{.ID}}/revoke">
+        {{$c := $.CSRF (printf "/admin/share/%d/revoke" .ID)}}
+        <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+        <input type="hidden" name="csrf_at" value="{{$c.At}}">
+        <button type="submit">作废</button>
+      </form>
+      {{end}}
+    </td>
+  </tr>
+  {{else}}<tr><td colspan="4">还没有分享链接。</td></tr>{{end}}
+  </tbody>
+</table>
+<h2>新建</h2>
+<form method="post" action="/admin/share">
+  {{$c := .CSRF "/admin/share"}}
+  <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+  <input type="hidden" name="csrf_at" value="{{$c.At}}">
+  <label>类型
+    <select name="target_type">
+      <option value="post">文章</option>
+      <option value="section">板块</option>
+      <option value="section_page">子页面</option>
+    </select>
+  </label>
+  <label>目标键<input name="target_key" placeholder="post:1 或 section:notes" required></label>
+  <label>密码<input name="password" type="password"></label>
+  <label>过期<input name="expires_at" placeholder="2026-12-31 23:59"></label>
+  <label>次数上限<input name="max_visits"></label>
+  <button type="submit">生成链接</button>
+</form>
+{{end}}
+
+{{define "admin-settings-body"}}
+<h1>站点设置</h1>
+<form method="post" action="/admin/settings">
+  {{$c := .CSRF "/admin/settings"}}
+  <input type="hidden" name="csrf_token" value="{{$c.Token}}">
+  <input type="hidden" name="csrf_at" value="{{$c.At}}">
+  <label>标题<input name="site_title" value="{{.Site.site_title}}"></label>
+  <label>地址<input name="site_url" value="{{.Site.site_url}}"></label>
+  <label>副标题<input name="site_subtitle" value="{{.Site.site_subtitle}}"></label>
+  <label>描述<textarea name="site_description" rows="3">{{.Site.site_description}}</textarea></label>
+  <label>作者<input name="site_author" value="{{.Site.site_author}}"></label>
+  <label>起始年<input name="site_since" value="{{.Site.site_since}}"></label>
+  <label>状态<input name="home_status" value="{{.Site.home_status}}"></label>
+  <label>首页标签<input name="home_tags" value="{{.Site.home_tags}}"></label>
+  <label>配色
+    <select name="theme_today">
+      <option value="auto" {{if eq .Site.theme_today "auto"}}selected{{end}}>跟随日期</option>
+      <option value="paper" {{if eq .Site.theme_today "paper"}}selected{{end}}>纸间</option>
+      <option value="sky" {{if eq .Site.theme_today "sky"}}selected{{end}}>青空</option>
+      <option value="mint" {{if eq .Site.theme_today "mint"}}selected{{end}}>薄荷</option>
+    </select>
+  </label>
+  <h2>改密码</h2>
+  <label>当前密码<input name="current_password" type="password"></label>
+  <label>新密码<input name="new_password" type="password"></label>
+  <button type="submit">保存设置</button>
+</form>
+{{end}}

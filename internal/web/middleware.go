@@ -7,6 +7,14 @@ import (
 	"time"
 )
 
+// securityMW 给所有响应补上 nosniff。各 handler 可以再加自己的 Content-Type。
+func (s *Server) securityMW(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		next.ServeHTTP(w, r)
+	})
+}
+
 // chain 按传入顺序由外到内包住 handler，顺序固定见《开发规范》§4.1.5。
 func chain(h http.Handler, mws ...func(http.Handler) http.Handler) http.Handler {
 	for i := len(mws) - 1; i >= 0; i-- {

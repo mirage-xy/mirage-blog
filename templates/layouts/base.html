@@ -9,8 +9,10 @@
   <link rel="stylesheet" href="{{asset "css/app.css"}}">
   <link rel="alternate" type="application/rss+xml" title="{{.Site.site_title}}" href="/rss.xml">
   <script>
+    document.documentElement.classList.add("js");
     try {
       var mode = localStorage.getItem("mirage-mode");
+      if (mode !== "dark" && mode !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) mode = "dark";
       if (mode === "dark" || mode === "light") document.documentElement.setAttribute("data-mode", mode);
     } catch (e) {}
   </script>

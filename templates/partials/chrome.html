@@ -1,6 +1,8 @@
 {{define "topbar"}}
 <header class="topbar">
   <a class="logo" href="/"><span aria-hidden="true">✳</span> {{.Site.site_title}}</a>
+  <input class="nav-check" type="checkbox" id="nav-open">
+  <label class="nav-toggle" for="nav-open">菜单</label>
   <nav class="nav">
     <a href="/">首页</a>
     {{range .Nav}}<a href="{{href .Slug}}">{{.Title}}</a>{{end}}
